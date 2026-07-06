@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Caches / outputs
+.cache/
+*.png
+*.csv
+
+# System / IDE
+.DS_Store
+.idea/
+.vscode/
+
+# Exported interactive charts
+charts/
