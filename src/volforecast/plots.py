@@ -1,5 +1,8 @@
-"""Polished charts — dark-theme matplotlib (for the notebook / GitHub) and
-interactive Plotly (exported to standalone HTML for a website)."""
+"""EN: Polished charts — dark-theme matplotlib (for the notebook / GitHub) and
+PL: Wykresy: ciemny motyw matplotlib oraz interaktywne Plotly eksportowane do HTML.
+
+interactive Plotly (exported to standalone HTML for a website).
+"""
 
 from __future__ import annotations
 
@@ -24,12 +27,17 @@ COLORS = ["#58a6ff", "#f0883e", "#3fb950", "#f85149", "#a371f7", "#d29922", "#ff
 
 
 def _rgba(hex_color: str, alpha: float) -> str:
+    """EN: Zamienia kolor szesnastkowy na zapis RGBA z przezroczystoscia.
+    PL: Zamienia kolor szesnastkowy na zapis RGBA z przezroczystoscia.
+    """
     h = hex_color.lstrip("#")
     return f"rgba({int(h[0:2],16)},{int(h[2:4],16)},{int(h[4:6],16)},{alpha})"
 
 
 def use_dark_style() -> None:
-    """Apply a clean dark matplotlib theme."""
+    """EN: Apply a clean dark matplotlib theme.
+    PL: Wlacza czysty, ciemny motyw matplotlib.
+    """
     mpl.rcParams.update({
         "figure.facecolor": BG, "axes.facecolor": BG, "savefig.facecolor": BG,
         "savefig.dpi": 150, "figure.dpi": 120,
@@ -47,7 +55,9 @@ def use_dark_style() -> None:
 # --- matplotlib (static, dark) ----------------------------------------------
 
 def realized_vol_panel(data: dict, assets: dict):
-    """Stacked annualized-realized-vol panels, filled area, peak annotation."""
+    """EN: Stacked annualized-realized-vol panels, filled area, peak annotation.
+    PL: Panele zannualizowanej zmiennosci zrealizowanej z zaznaczonym szczytem.
+    """
     use_dark_style()
     fig, axes = plt.subplots(len(data), 1, figsize=(11, 2.7 * len(data)))
     for ax, color, (name, df) in zip(np.atleast_1d(axes), COLORS, data.items()):
@@ -67,7 +77,9 @@ def realized_vol_panel(data: dict, assets: dict):
 
 def forecast_vs_realized(fc: pd.DataFrame, rv: pd.Series, models: list[str],
                          scale: float, title: str):
-    """Realized vol as a filled area with model forecasts overlaid."""
+    """EN: Realized vol as a filled area with model forecasts overlaid.
+    PL: Zmiennosc zrealizowana jako obszar z nalozonymi prognozami modeli.
+    """
     use_dark_style()
     fig, ax = plt.subplots(figsize=(11, 4.2))
     r = rv.reindex(fc.index) * scale
@@ -84,7 +96,9 @@ def forecast_vs_realized(fc: pd.DataFrame, rv: pd.Series, models: list[str],
 
 
 def var_chart(returns_pct: pd.Series, var_line_pct: pd.Series, label: str, title: str):
-    """Returns scatter with the VaR line and exceptions highlighted."""
+    """EN: Returns scatter with the VaR line and exceptions highlighted.
+    PL: Rozrzut zwrotow z linia VaR i wyroznionymi przekroczeniami.
+    """
     use_dark_style()
     exc = returns_pct < var_line_pct
     fig, ax = plt.subplots(figsize=(11, 4.2))
@@ -106,6 +120,9 @@ def var_chart(returns_pct: pd.Series, var_line_pct: pd.Series, label: str, title
 # --- plotly (interactive, dark) ---------------------------------------------
 
 def _layout(title: str) -> dict:
+    """EN: Wspolny uklad wykresu Plotly.
+    PL: Wspolny uklad wykresu Plotly.
+    """
     return dict(
         title=dict(text=title, x=0.02, font=dict(size=16, color=FG)),
         paper_bgcolor=BG, plot_bgcolor=BG, font=dict(color=MUTED),
@@ -118,6 +135,9 @@ def _layout(title: str) -> dict:
 
 
 def plotly_realized_vol(data: dict, assets: dict) -> go.Figure:
+    """EN: Interaktywny wykres zmiennosci zrealizowanej.
+    PL: Interaktywny wykres zmiennosci zrealizowanej.
+    """
     fig = go.Figure()
     for (name, df), c in zip(data.items(), COLORS):
         ann = df["rv"] * np.sqrt(assets[name]["periods"]) * 100
@@ -129,6 +149,9 @@ def plotly_realized_vol(data: dict, assets: dict) -> go.Figure:
 
 def plotly_forecast(fc: pd.DataFrame, rv: pd.Series, models: list[str],
                     scale: float, title: str) -> go.Figure:
+    """EN: Interaktywny wykres prognoz na tle zmiennosci zrealizowanej.
+    PL: Interaktywny wykres prognoz na tle zmiennosci zrealizowanej.
+    """
     fig = go.Figure()
     r = rv.reindex(fc.index) * scale
     fig.add_trace(go.Scatter(x=r.index, y=r, name="Realized", line=dict(color=MUTED, width=1),
@@ -140,6 +163,9 @@ def plotly_forecast(fc: pd.DataFrame, rv: pd.Series, models: list[str],
 
 
 def plotly_var(returns_pct: pd.Series, var_line_pct: pd.Series, label: str, title: str) -> go.Figure:
+    """EN: Interaktywny wykres VaR z przekroczeniami.
+    PL: Interaktywny wykres VaR z przekroczeniami.
+    """
     exc = returns_pct < var_line_pct
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=returns_pct.index, y=returns_pct, mode="markers", name="daily return",
@@ -154,7 +180,9 @@ def plotly_var(returns_pct: pd.Series, var_line_pct: pd.Series, label: str, titl
 
 
 def export_html(figures: dict, folder: str = "charts") -> None:
-    """Write each Plotly figure to a standalone HTML file (Plotly.js from CDN)."""
+    """EN: Write each Plotly figure to a standalone HTML file (Plotly.js from CDN).
+    PL: Zapisuje kazda figure Plotly jako samodzielny plik HTML.
+    """
     out = pathlib.Path(folder)
     out.mkdir(parents=True, exist_ok=True)
     for name, fig in figures.items():

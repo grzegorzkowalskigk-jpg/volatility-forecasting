@@ -1,4 +1,5 @@
-"""Rolling out-of-sample (OOS) volatility backtesting.
+"""EN: Rolling out-of-sample (OOS) volatility backtesting.
+PL: Kroczace testowanie prognoz zmiennosci poza proba.
 
 For every model we produce **one-day-ahead** volatility forecasts over an OOS
 period, using only information available before each day (no look-ahead):
@@ -24,7 +25,9 @@ from .models import GARCH_SPECS, ewma_vol, rolling_vol
 
 def garch_oos(returns: pd.Series, spec: str, dist: str, oos_start: int,
               refit: int = 252) -> pd.Series:
-    """Rolling 1-day OOS conditional volatility for a GARCH-family model."""
+    """EN: Rolling 1-day OOS conditional volatility for a GARCH-family model.
+    PL: Kroczaca jednodniowa zmiennosc warunkowa poza proba dla modelu z rodziny GARCH.
+    """
     scaled = returns.dropna() * 100
     n = len(scaled)
     out: dict = {}
@@ -44,7 +47,9 @@ def garch_oos(returns: pd.Series, spec: str, dist: str, oos_start: int,
 
 def oos_forecasts(returns: pd.Series, train_frac: float = 0.5, refit: int = 252,
                   dist: str = "t") -> pd.DataFrame:
-    """OOS 1-day volatility forecasts for all models, aligned on the OOS window."""
+    """EN: OOS 1-day volatility forecasts for all models, aligned on the OOS window.
+    PL: Jednodniowe prognozy poza proba dla wszystkich modeli, zrownane w czasie.
+    """
     returns = returns.dropna()
     oos_start = int(len(returns) * train_frac)
     oos_index = returns.index[oos_start:]
@@ -63,7 +68,9 @@ def oos_forecasts(returns: pd.Series, train_frac: float = 0.5, refit: int = 252,
 
 def full_backtest(df: pd.DataFrame, train_frac: float = 0.5, refit: int = 252,
                   dist: str = "t", week: int = 5, month: int = 22) -> pd.DataFrame:
-    """All models (baselines + GARCH family + HAR + GBM) on one aligned OOS frame."""
+    """EN: All models (baselines + GARCH family + HAR + GBM) on one aligned OOS frame.
+    PL: Wszystkie modele na jednej, zrownanej ramce poza proba.
+    """
     garch = oos_forecasts(df["ret"], train_frac, refit, dist).drop(columns="realized_return")
     ml = ml_oos(df, train_frac, refit, week, month).drop(columns="realized_return")
     merged = pd.concat([garch, ml], axis=1)

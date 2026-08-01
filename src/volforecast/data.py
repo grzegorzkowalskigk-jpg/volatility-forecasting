@@ -1,4 +1,5 @@
-"""Price data and realized-volatility proxies.
+"""EN: Price data and realized-volatility proxies.
+PL: Dane cenowe i przyblizenia zmiennosci zrealizowanej.
 
 Daily OHLC prices come from Yahoo Finance. From them we derive log returns and
 a realized-volatility proxy. We prefer the **Garman-Klass** estimator (uses the
@@ -26,7 +27,9 @@ ASSETS: dict[str, dict] = {
 
 
 def get_ohlc(ticker: str, years: int = 12, end: dt.datetime | None = None) -> pd.DataFrame:
-    """Return a daily OHLC DataFrame (Open/High/Low/Close) for ``ticker``."""
+    """EN: Return a daily OHLC DataFrame (Open/High/Low/Close) for ``ticker``.
+    PL: Zwraca dzienna ramke OHLC dla waloru.
+    """
     end = end or dt.datetime.today()
     start = end - pd.DateOffset(years=years)
     data = yf.download(ticker, start=start, end=end, auto_adjust=True, progress=False)
@@ -40,12 +43,15 @@ def get_ohlc(ticker: str, years: int = 12, end: dt.datetime | None = None) -> pd
 
 
 def log_returns(close: pd.Series) -> pd.Series:
-    """Daily log returns from a close-price series."""
+    """EN: Daily log returns from a close-price series.
+    PL: Dzienne logarytmiczne stopy zwrotu z szeregu cen zamkniecia.
+    """
     return np.log(close).diff().dropna()
 
 
 def garman_klass_vol(ohlc: pd.DataFrame) -> pd.Series:
-    """Daily Garman-Klass volatility (std) from OHLC — intraday only, no overnight.
+    """EN: Daily Garman-Klass volatility (std) from OHLC — intraday only, no overnight.
+    PL: Dzienna zmiennosc Garmana-Klassa z OHLC, bez luki nocnej.
 
     GK variance = 0.5·(ln(H/L))² − (2·ln2 − 1)·(ln(C/O))². Efficient, but it drops
     the overnight gap, so it underestimates close-to-close volatility for assets
@@ -57,7 +63,8 @@ def garman_klass_vol(ohlc: pd.DataFrame) -> pd.Series:
 
 
 def gkyz_vol(ohlc: pd.DataFrame) -> pd.Series:
-    """Garman-Klass-Yang-Zhang volatility (std): GK plus the overnight gap.
+    """EN: Garman-Klass-Yang-Zhang volatility (std): GK plus the overnight gap.
+    PL: Zmiennosc Garmana-Klassa-Yanga-Zhanga, czyli GK powiekszone o luke nocna.
 
     Adds (ln(O_t / C_{t-1}))² to the GK variance, so it captures the close-to-open
     jump too — making it a consistent, low-noise proxy for the close-to-close
@@ -69,17 +76,23 @@ def gkyz_vol(ohlc: pd.DataFrame) -> pd.Series:
 
 
 def squared_return_vol(returns: pd.Series) -> pd.Series:
-    """Simple realized-volatility proxy: |daily return| (√ of squared return)."""
+    """EN: Simple realized-volatility proxy: |daily return| (√ of squared return).
+    PL: Proste przyblizenie zmiennosci zrealizowanej: wartosc bezwzgledna zwrotu.
+    """
     return returns.abs().rename("abs_return")
 
 
 def annualize(daily_vol: float | pd.Series, periods: int = TRADING_DAYS):
-    """Scale a daily volatility to annual terms (× √periods)."""
+    """EN: Scale a daily volatility to annual terms (× √periods).
+    PL: Skaluje zmiennosc dzienna do ujecia rocznego.
+    """
     return daily_vol * np.sqrt(periods)
 
 
 def build_dataset(ticker: str, years: int = 12) -> pd.DataFrame:
-    """Assemble a modelling frame: returns and the Garman-Klass vol proxy."""
+    """EN: Assemble a modelling frame: returns and the Garman-Klass vol proxy.
+    PL: Sklada ramke modelowa: zwroty i przyblizenie zmiennosci Garmana-Klassa.
+    """
     ohlc = get_ohlc(ticker, years)
     if ohlc.empty:
         return pd.DataFrame()

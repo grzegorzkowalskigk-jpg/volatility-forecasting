@@ -1,7 +1,5 @@
-"""volforecast — volatility forecasting and VaR backtesting (S&P 500, BTC).
-
-Data → realized-vol proxy → baseline / GARCH / ML forecasts → out-of-sample
-evaluation (QLIKE, MSE, Diebold-Mariano) → Value-at-Risk backtesting.
+"""EN: volforecast - volatility forecasting and VaR backtesting (S&P 500, BTC).
+PL: volforecast - prognozowanie zmiennosci i testowanie VaR (S&P 500, BTC).
 """
 
 from __future__ import annotations

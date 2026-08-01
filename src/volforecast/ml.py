@@ -1,4 +1,5 @@
-"""HAR and machine-learning volatility benchmarks.
+"""EN: HAR and machine-learning volatility benchmarks.
+PL: Modele HAR i uczenia maszynowego jako punkt odniesienia dla zmiennosci.
 
 The **HAR** (Heterogeneous Autoregressive, Corsi 2009) model predicts next-day
 realized volatility from its average over the past day, week and month — a tiny,
@@ -25,7 +26,8 @@ GBM_COLS = HAR_COLS + ["absret", "ret"]
 
 
 def har_features(df: pd.DataFrame, week: int, month: int) -> tuple[pd.DataFrame, pd.Series]:
-    """Build HAR features and the target — realized VARIANCE (rv²), all lagged to t-1.
+    """EN: Build HAR features and the target — realized VARIANCE (rv²), all lagged to t-1.
+    PL: Buduje cechy HAR i cel, czyli zrealizowana wariancje, opoznione do t-1.
 
     Modelling variance (an unbiased estimator of the return variance) rather than
     volatility keeps the forecast on the same scale as the return-based models —
@@ -43,7 +45,9 @@ def har_features(df: pd.DataFrame, week: int, month: int) -> tuple[pd.DataFrame,
 
 def ml_oos(df: pd.DataFrame, train_frac: float = 0.5, refit: int = 252,
            week: int = 5, month: int = 22) -> pd.DataFrame:
-    """Rolling OOS 1-day vol forecasts from the HAR and GBM models (refit periodically)."""
+    """EN: Rolling OOS 1-day vol forecasts from the HAR and GBM models (refit periodically).
+    PL: Kroczace prognozy jednodniowe poza proba z modeli HAR i GBM.
+    """
     x, y = har_features(df, week, month)
     data = pd.concat([x, y], axis=1).dropna()
     n = len(data)

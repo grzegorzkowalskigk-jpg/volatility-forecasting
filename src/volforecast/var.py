@@ -1,4 +1,5 @@
-"""Value-at-Risk from volatility forecasts, and exception backtesting.
+"""EN: Value-at-Risk from volatility forecasts, and exception backtesting.
+PL: Wartosc zagrozona liczona z prognoz zmiennosci wraz z testami przekroczen.
 
 A one-day VaR is the return threshold a loss should breach only ``alpha`` of the
 time (e.g. 1% for 99% VaR). From each model's volatility forecast we build the
@@ -21,7 +22,9 @@ from scipy import stats
 
 def value_at_risk(vol_forecast: pd.Series, alpha: float = 0.01,
                   mu: float = 0.0, dist: str = "normal", dof: float = 8) -> pd.Series:
-    """One-day VaR return threshold (negative) at level ``alpha``."""
+    """EN: One-day VaR return threshold (negative) at level ``alpha``.
+    PL: Jednodniowy prog wartosci zagrozonej na zadanym poziomie.
+    """
     if dist == "t":
         q = stats.t.ppf(alpha, dof) * np.sqrt((dof - 2) / dof)  # unit-variance t
     else:
@@ -30,12 +33,16 @@ def value_at_risk(vol_forecast: pd.Series, alpha: float = 0.01,
 
 
 def _xlogx(count: int, prob: float) -> float:
-    """count·log(prob), with the 0·log(0) := 0 convention."""
+    """EN: count·log(prob), with the 0·log(0) := 0 convention.
+    PL: Iloczyn licznika i logarytmu prawdopodobienstwa, z konwencja zero razy log zera.
+    """
     return 0.0 if count == 0 else count * np.log(prob)
 
 
 def kupiec_pof(exceptions: pd.Series, alpha: float) -> tuple[float, float]:
-    """Kupiec proportion-of-failures LR test. Returns (LR, p-value)."""
+    """EN: Kupiec proportion-of-failures LR test. Returns (LR, p-value).
+    PL: Test Kupca na czestosc przekroczen.
+    """
     n = len(exceptions)
     x = int(exceptions.sum())
     pi = x / n
@@ -45,7 +52,8 @@ def kupiec_pof(exceptions: pd.Series, alpha: float) -> tuple[float, float]:
 
 
 def christoffersen(exceptions: pd.Series, alpha: float) -> tuple[float, float]:
-    """Christoffersen conditional-coverage LR test (coverage + independence).
+    """EN: Christoffersen conditional-coverage LR test (coverage + independence).
+    PL: Test Christoffersena na pokrycie warunkowe: czestosc i niezaleznosc.
 
     Returns (LR_cc, p-value) on χ²(2).
     """
@@ -71,7 +79,9 @@ def christoffersen(exceptions: pd.Series, alpha: float) -> tuple[float, float]:
 
 def var_backtest(returns: pd.Series, vol_forecast: pd.Series, alpha: float = 0.01,
                  dist: str = "normal") -> dict:
-    """Backtest a single model's VaR: exception rate + Kupiec + Christoffersen."""
+    """EN: Backtest a single model's VaR: exception rate + Kupiec + Christoffersen.
+    PL: Test wsteczny VaR jednego modelu: czestosc przekroczen oraz oba testy.
+    """
     var_t = value_at_risk(vol_forecast, alpha, dist=dist)
     exc = (returns < var_t).astype(int)
     kp_lr, kp_p = kupiec_pof(exc, alpha)
@@ -84,7 +94,9 @@ def var_backtest(returns: pd.Series, vol_forecast: pd.Series, alpha: float = 0.0
 
 def var_backtest_table(forecasts: pd.DataFrame, alpha: float = 0.01,
                        dist: str = "normal") -> pd.DataFrame:
-    """VaR backtest for every model column (rate, Kupiec p, Christoffersen p)."""
+    """EN: VaR backtest for every model column (rate, Kupiec p, Christoffersen p).
+    PL: Test wsteczny VaR dla kazdej kolumny modelu.
+    """
     r = forecasts["realized_return"]
     rows = {}
     for m in [c for c in forecasts.columns if c != "realized_return"]:

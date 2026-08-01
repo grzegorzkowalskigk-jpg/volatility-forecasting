@@ -1,4 +1,5 @@
-"""Volatility models: baselines and the GARCH family.
+"""EN: Volatility models: baselines and the GARCH family.
+PL: Modele zmiennosci: warianty odniesienia i rodzina GARCH.
 
 Every model exposes a series of **one-day-ahead** conditional-volatility values
 in daily-return units, aligned so that ``vol[t]`` is the volatility for day ``t``
@@ -18,12 +19,15 @@ from arch import arch_model
 
 
 def rolling_vol(returns: pd.Series, window: int = 21) -> pd.Series:
-    """Rolling-window historical volatility as a naive 1-day-ahead forecast."""
+    """EN: Rolling-window historical volatility as a naive 1-day-ahead forecast.
+    PL: Zmiennosc historyczna w oknie kroczacym jako naiwna prognoza jednodniowa.
+    """
     return returns.rolling(window).std().shift(1).rename("Rolling")
 
 
 def ewma_vol(returns: pd.Series, lam: float = 0.94) -> pd.Series:
-    """RiskMetrics EWMA volatility (1-day-ahead forecast).
+    """EN: RiskMetrics EWMA volatility (1-day-ahead forecast).
+    PL: Zmiennosc EWMA wedlug RiskMetrics jako prognoza jednodniowa.
 
     sigma^2_{t|t-1} = lam*sigma^2_{t-1|t-2} + (1-lam)*r^2_{t-1}.
     """
@@ -42,21 +46,27 @@ GARCH_SPECS: dict[str, dict] = {
 
 
 def fit_garch(returns: pd.Series, spec: str = "GARCH", dist: str = "t"):
-    """Fit a GARCH-family model (returns scaled ×100). Returns the arch result."""
+    """EN: Fit a GARCH-family model (returns scaled ×100). Returns the arch result.
+    PL: Dopasowuje model z rodziny GARCH i zwraca wynik dopasowania.
+    """
     scaled = returns.dropna() * 100
     model = arch_model(scaled, mean="Constant", dist=dist, **GARCH_SPECS[spec])
     return model.fit(disp="off")
 
 
 def conditional_vol(returns: pd.Series, spec: str = "GARCH", dist: str = "t") -> pd.Series:
-    """In-sample one-day conditional volatility (daily return units)."""
+    """EN: In-sample one-day conditional volatility (daily return units).
+    PL: Zmiennosc warunkowa w probie, w jednostkach zwrotow dziennych.
+    """
     res = fit_garch(returns, spec, dist)
     cv = pd.Series(res.conditional_volatility / 100, index=returns.dropna().index)
     return cv.rename(spec)
 
 
 def persistence(returns: pd.Series, spec: str = "GARCH", dist: str = "t") -> float:
-    """Volatility persistence (α+β for GARCH) — how slowly shocks decay."""
+    """EN: Volatility persistence (α+β for GARCH) — how slowly shocks decay.
+    PL: Trwalosc zmiennosci, czyli jak wolno wygasaja szoki.
+    """
     params = fit_garch(returns, spec, dist).params
     alpha = sum(v for k, v in params.items() if k.startswith("alpha"))
     beta = sum(v for k, v in params.items() if k.startswith("beta"))

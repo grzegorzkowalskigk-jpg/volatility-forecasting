@@ -1,4 +1,5 @@
-"""Streamlit dashboard for volatility forecasting & VaR backtesting.
+"""EN: Streamlit dashboard for volatility forecasting & VaR backtesting.
+PL: Panel Streamlit do prognozowania zmiennosci i testowania VaR.
 
 Run with:  streamlit run app.py
 """
@@ -25,11 +26,17 @@ st.set_page_config(page_title="Volatility Forecasting", page_icon="📈", layout
 
 @st.cache_data(ttl=86400, show_spinner="Loading prices…")
 def load_data(ticker: str, years: int = 12) -> pd.DataFrame:
+    """EN: Wczytuje dane cenowe dla wybranego waloru i okresu.
+    PL: Wczytuje dane cenowe dla wybranego waloru i okresu.
+    """
     return build_dataset(ticker, years)
 
 
 @st.cache_data(show_spinner="Fitting models & backtesting (first run is slow)…")
 def load_backtest(name: str) -> pd.DataFrame:
+    """EN: Wczytuje zapisany wynik testu wstecznego.
+    PL: Wczytuje zapisany wynik testu wstecznego.
+    """
     df = load_data(ASSETS[name]["ticker"])
     week, month = (7, 30) if ASSETS[name]["periods"] == 365 else (5, 22)
     return full_backtest(df, train_frac=0.5, refit=252, dist="t", week=week, month=month)
